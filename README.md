@@ -1,68 +1,58 @@
-# wimse — `spiffe-id`
+# wimse (spiffe-id)
 
-**SPIFFE / WIMSE URI parsing library. Zero runtime deps, `no_std`-friendly.
+A small Rust library, the `spiffe-id` crate, that parses and checks SPIFFE ID URIs and the WIMSE workload-name format.
 
-This repo hosts the `spiffe-id` crate: a typed `SpiffeId` newtype that parses
-and validates [SPIFFE-ID](https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE-ID.md)
-URIs (`spiffe://<trust-domain>/<path>`) and the
-[WIMSE](https://datatracker.ietf.org/wg/wimse/about/) workload-identifier
-grammar (`ns/<namespace>/sa/<service-account>[/<extra>...]`).
+## Status
 
-| Field | Value |
-|---|---|
-| Crate | `spiffe-id` |
-| License | MIT |
-| `no_std` | yes — `core` + `alloc` only, no I/O, no crypto (so `aim-wasm` can use it) |
+Early (version 0.1.0). The library and its tests are in this repository. Whether it is published on crates.io was not checked; the manifest does not block publishing. The usage example below was not run for this README (not verified).
 
-## Usage
+## What it does
+
+A SPIFFE ID is a URI that names a software workload, for example `spiffe://example.org/ns/prod/sa/billing`. This crate parses such a string into a `SpiffeId` value and rejects strings that break the SPIFFE ID rules. You can read the trust domain and the path, and turn the value back into the same URI string.
+
+If the path has the WIMSE form `ns/<namespace>/sa/<service-account>`, `as_wimse_workload()` returns the namespace and service account. For any other path it returns `None`, which is not an error.
+
+The crate has no runtime dependencies and works without the standard library (`core` and `alloc` only). It does no input or output and no cryptography. The optional `serde` feature reads and writes the ID as a string.
+
+## Quick start
+
+```toml
+[dependencies]
+spiffe-id = { git = "https://github.com/webfold-ai/wimse" }
+```
 
 ```rust
 use spiffe_id::SpiffeId;
 
-let id = SpiffeId::parse("spiffe://twn.network/ns/prod/sa/agent-orchestrator")?;
-assert_eq!(id.trust_domain(), "twn.network");
-assert_eq!(id.path(), "ns/prod/sa/agent-orchestrator");
+let id = SpiffeId::parse("spiffe://example.org/ns/prod/sa/billing")?;
+assert_eq!(id.trust_domain(), "example.org");
+assert_eq!(id.path(), "ns/prod/sa/billing");
 
-// WIMSE workload view (None for non-WIMSE paths — not an error):
 let wl = id.as_wimse_workload().unwrap();
 assert_eq!(wl.namespace, "prod");
-assert_eq!(wl.service_account, "agent-orchestrator");
-
-// Round-trips back to the canonical URI:
-assert_eq!(id.as_uri(), "spiffe://twn.network/ns/prod/sa/agent-orchestrator");
+assert_eq!(wl.service_account, "billing");
+assert_eq!(id.as_uri(), "spiffe://example.org/ns/prod/sa/billing");
 # Ok::<(), spiffe_id::ParseError>(())
 ```
 
-`Display` / `FromStr` are implemented; enable the `serde` feature to
-(de)serialise as the URI string.
+Run the tests with `cargo test`. Not verified.
 
-## Features
+## Scope and non-goals
 
-- `serde` (off by default) — `Serialize` as the URI string, `Deserialize` via
-  `SpiffeId::parse`.
+- In scope: parsing and checking ID strings.
+- Not in scope: X.509-SVID and JWT-SVID documents, trust bundles, the SPIFFE Workload API, federation policy. The [`spiffe`](https://crates.io/crates/spiffe) crate covers more of the SPIFFE stack.
+- A valid SPIFFE ID is not authentication or authorisation. The trust domain is only the text in the input, not a checked issuer. Read the [threat model](docs/THREAT-MODEL.md) before use.
 
-## What this crate does *not* do
+More: [FEATURES.md](FEATURES.md), [docs/INTEGRATION.md](docs/INTEGRATION.md), [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md), [ROADMAP.md](ROADMAP.md), [CONTRIBUTING.md](CONTRIBUTING.md), [GOVERNANCE.md](GOVERNANCE.md), [CHANGELOG.md](CHANGELOG.md).
 
-ID-URI parsing only. SVID document parsing (X.509-SVID, JWT-SVID), trust-domain
-bundle management, the SPIFFE Workload API, and federation policy are all out of
-scope (other crates — see [`ROADMAP.md`](ROADMAP.md), and [`spiffe`](https://crates.io/crates/spiffe)
-for the full stack). **And — important — a valid SPIFFE ID is not authentication
-or authorization**; the trust domain in an ID is whatever string was in the input,
-not a verified issuer. See the [threat model](docs/THREAT-MODEL.md).
+## Licence
 
-## Documentation
+MIT. The licence is declared in `Cargo.toml` and GitHub detects it.
 
-The API reference is the rustdoc ([docs.rs/spiffe-id](https://docs.rs/spiffe-id)). Around it:
+## Attribution
 
-- [`FEATURES.md`](FEATURES.md) — what it does: the validation rules, the accessors, the error type, the `serde` feature, the properties.
-- [`docs/THREAT-MODEL.md`](docs/THREAT-MODEL.md) — what it defends against, what it doesn't, what's on you — for service operators, dependent-crate authors, and maintainers. **Read before shipping.**
-- [`docs/INTEGRATION.md`](docs/INTEGRATION.md) — taking the dependency, the parse-at-the-boundary pattern, wasm/embedded, where it fits in a SPIFFE pipeline, the supply-chain story.
-- [`docs/IMPLEMENTATION.md`](docs/IMPLEMENTATION.md) — how it works inside: the parse pipeline, the canonical-form invariant, the `no_std` strategy, the test strategy.
-- [`ROADMAP.md`](ROADMAP.md) — what's done, what's next, and what's deliberately out of scope (and why).
-- [`docs/README.md`](docs/README.md) — the index of all of the above.
+The ID format is defined by the [SPIFFE ID standard](https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE-ID.md). The workload format follows the [IETF WIMSE working group](https://datatracker.ietf.org/wg/wimse/about/). No code is copied from either. There is no ATTRIBUTION.md.
 
-### Project & security
+## Security contact
 
-- [`SECURITY.md`](SECURITY.md) — report a vulnerability privately (**`security@twn.systems`** or GitHub private vulnerability reporting); scope, supported versions, disclosure process, safe harbour.
-- [`docs/playbooks/`](docs/playbooks/) — maintainer runbooks: the [GHSA / vulnerability-response playbook](docs/playbooks/vulnerability-response.md) and the [maintainer-compromise playbook](docs/playbooks/maintainer-compromise.md).
-- [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) · [`GOVERNANCE.md`](GOVERNANCE.md) · [`CHANGELOG.md`](CHANGELOG.md).
+See [SECURITY.md](SECURITY.md). Report vulnerabilities privately; do not open a public issue.

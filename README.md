@@ -1,5 +1,7 @@
 # wimse (spiffe-id)
 
+![wimse](assets/social-card.png)
+
 A small Rust library, the `spiffe-id` crate, that parses and checks SPIFFE ID URIs and the WIMSE workload-name format.
 
 ## Status

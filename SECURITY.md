@@ -1,6 +1,6 @@
 # Security Policy
 
-`spiffe-id` (this repository, `sanguinehost/wimse`) is a parsing library that sits on a trust
+`spiffe-id` (this repository, `webfold-ai/wimse`) is a parsing library that sits on a trust
 boundary — services use it to validate identifiers that arrive from untrusted callers. We take
 reports about it seriously and aim to respond fast.
 
@@ -11,7 +11,7 @@ request for anything that could be a vulnerability.**
 
 Two private channels — use whichever is easier:
 
-1. **Email** — **`security@twn.systems`**.
+1. **Email** — **`security@webfold.ai`**.
    - Subject line: `[security] spiffe-id: <short description>`.
    - Include: what you found, where (commit / version / file:line if you can), how to reproduce
      (a minimal `cargo test`-able snippet is ideal), the impact you think it has, and any
@@ -19,7 +19,7 @@ Two private channels — use whichever is easier:
    - If you need to encrypt: say so in a first (non-sensitive) email and we'll exchange a PGP key,
      or just use channel 2 below (TLS-protected end to end).
 2. **GitHub private vulnerability reporting** — on this repo, *Security → Advisories → Report a
-   vulnerability* (<https://github.com/sanguinehost/wimse/security/advisories/new>). This opens a
+   vulnerability* (<https://github.com/webfold-ai/wimse/security/advisories/new>). This opens a
    private thread between you and the maintainers and is the channel we use to draft the eventual
    GHSA.
 
@@ -101,4 +101,8 @@ Good faith is judged on the whole of your conduct; this is not a licence to do w
 ---
 
 *Maintained by [TWN Systems](https://twn.systems) / [Sanguine Host](https://github.com/sanguinehost).
-Security contact: `security@twn.systems`. Code-of-conduct contact: `conduct@twn.systems`.*
+Security contact: `security@webfold.ai`. Code-of-conduct contact: `conduct@twn.systems`.*
+
+## Contact
+
+Security: security@webfold.ai. Privacy requests: privacy@webfold.ai.
